@@ -1,0 +1,383 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==========================================
+    // GLOBAL PRIMITIVES & VALIDATION BLUEPRINTS
+    // ==========================================
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'school_name',
+          'school_logo',
+          'election_period',
+          'election_title',
+          'voting_status'
+        ])
+        && data.keys().hasOnly([
+          'school_name',
+          'school_logo',
+          'election_period',
+          'election_title',
+          'voting_status',
+          'voting_date',
+          'voting_start_time',
+          'voting_end_time',
+          'is_result_released',
+          'admin_username',
+          'admin_password_hash',
+          'headmaster_name',
+          'headmaster_nip',
+          'pembina_name',
+          'pembina_nip',
+          'committee_chair_name',
+          'updated_at'
+        ])
+        && data.school_name is string && data.school_name.size() <= 200
+        && data.school_logo is string && data.school_logo.size() <= 500000
+        && data.election_period is string && data.election_period.size() <= 50
+        && data.election_title is string && data.election_title.size() <= 200
+        && data.voting_status is string && data.voting_status in ['upcoming', 'open', 'closed', 'paused']
+        && (!('voting_date' in data) || data.voting_date == null || (data.voting_date is string && data.voting_date.size() <= 30))
+        && (!('voting_start_time' in data) || data.voting_start_time == null || (data.voting_start_time is string && data.voting_start_time.size() <= 20))
+        && (!('voting_end_time' in data) || data.voting_end_time == null || (data.voting_end_time is string && data.voting_end_time.size() <= 20))
+        && (!('is_result_released' in data) || data.is_result_released == null || data.is_result_released is bool)
+        && (!('admin_username' in data) || data.admin_username == null || (data.admin_username is string && data.admin_username.size() <= 100))
+        && (!('admin_password_hash' in data) || data.admin_password_hash == null || (data.admin_password_hash is string && data.admin_password_hash.size() <= 128))
+        && (!('headmaster_name' in data) || data.headmaster_name == null || (data.headmaster_name is string && data.headmaster_name.size() <= 200))
+        && (!('headmaster_nip' in data) || data.headmaster_nip == null || (data.headmaster_nip is string && data.headmaster_nip.size() <= 100))
+        && (!('pembina_name' in data) || data.pembina_name == null || (data.pembina_name is string && data.pembina_name.size() <= 200))
+        && (!('pembina_nip' in data) || data.pembina_nip == null || (data.pembina_nip is string && data.pembina_nip.size() <= 100))
+        && (!('committee_chair_name' in data) || data.committee_chair_name == null || (data.committee_chair_name is string && data.committee_chair_name.size() <= 200))
+        && (!('updated_at' in data) || data.updated_at == null || (data.updated_at is string && data.updated_at.size() <= 64));
+    }
+
+    function isValidClass(data) {
+      return data.keys().hasAll(['id', 'name'])
+        && data.keys().hasOnly(['id', 'name', 'level', 'student_count', 'created_at'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && (!('level' in data) || data.level == null || (data.level is string && data.level.size() <= 30))
+        && (!('student_count' in data) || data.student_count == null || (data.student_count is int && data.student_count >= 0))
+        && (!('created_at' in data) || data.created_at == null || (data.created_at is string && data.created_at.size() <= 64));
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'name', 'username', 'password', 'has_voted'])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'class_id',
+          'class_name',
+          'username',
+          'password',
+          'has_voted',
+          'voted_at',
+          'nisn',
+          'birth_date',
+          'created_at'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.username is string && data.username.size() <= 100
+        && data.password is string && data.password.size() <= 100
+        && data.has_voted is bool
+        && (!('class_id' in data) || data.class_id == null || (data.class_id is string && data.class_id.size() <= 128))
+        && (!('class_name' in data) || data.class_name == null || (data.class_name is string && data.class_name.size() <= 100))
+        && (!('voted_at' in data) || data.voted_at == null || (data.voted_at is string && data.voted_at.size() <= 64))
+        && (!('nisn' in data) || data.nisn == null || (data.nisn is string && data.nisn.size() <= 50))
+        && (!('birth_date' in data) || data.birth_date == null || (data.birth_date is string && data.birth_date.size() <= 50))
+        && (!('created_at' in data) || data.created_at == null || (data.created_at is string && data.created_at.size() <= 64));
+    }
+
+    function isValidStaff(data) {
+      return data.keys().hasAll(['id', 'name', 'role_title', 'username', 'password', 'has_voted'])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'role_title',
+          'username',
+          'password',
+          'has_voted',
+          'voted_at',
+          'nip',
+          'created_at'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.role_title is string && data.role_title.size() <= 120
+        && data.username is string && data.username.size() <= 100
+        && data.password is string && data.password.size() <= 100
+        && data.has_voted is bool
+        && (!('voted_at' in data) || data.voted_at == null || (data.voted_at is string && data.voted_at.size() <= 64))
+        && (!('nip' in data) || data.nip == null || (data.nip is string && data.nip.size() <= 50))
+        && (!('created_at' in data) || data.created_at == null || (data.created_at is string && data.created_at.size() <= 64));
+    }
+
+    function isValidCandidate(data) {
+      return data.keys().hasAll(['id', 'candidate_number', 'chairman_name', 'vice_chairman_name', 'votes_count'])
+        && data.keys().hasOnly([
+          'id',
+          'candidate_number',
+          'chairman_name',
+          'vice_chairman_name',
+          'photo_url',
+          'photo_position',
+          'slogan',
+          'vision',
+          'mission',
+          'programs',
+          'votes_count',
+          'created_at'
+        ])
+        && isValidId(data.id)
+        && data.candidate_number is int && data.candidate_number >= 1 && data.candidate_number <= 1000
+        && data.chairman_name is string && data.chairman_name.size() > 0 && data.chairman_name.size() <= 200
+        && data.vice_chairman_name is string && data.vice_chairman_name.size() > 0 && data.vice_chairman_name.size() <= 200
+        && data.votes_count is int && data.votes_count >= 0
+        && (!('photo_url' in data) || data.photo_url == null || (data.photo_url is string && data.photo_url.size() <= 500000))
+        && (!('photo_position' in data) || data.photo_position == null || (data.photo_position is string && data.photo_position.size() <= 50))
+        && (!('slogan' in data) || data.slogan == null || (data.slogan is string && data.slogan.size() <= 300))
+        && (!('vision' in data) || data.vision == null || (data.vision is string && data.vision.size() <= 5000))
+        && (!('mission' in data) || data.mission == null || (data.mission is list && data.mission.size() <= 50 && (data.mission.size() == 0 || (data.mission[0] is string && data.mission[0].size() <= 1000))))
+        && (!('programs' in data) || data.programs == null || (data.programs is list && data.programs.size() <= 50 && (data.programs.size() == 0 || (data.programs[0] is string && data.programs[0].size() <= 1000))))
+        && (!('created_at' in data) || data.created_at == null || (data.created_at is string && data.created_at.size() <= 64));
+    }
+
+    function isValidVote(data) {
+      return data.keys().hasAll(['id', 'candidate_id', 'voted_at'])
+        && data.keys().hasOnly(['id', 'candidate_id', 'voter_type', 'voted_at'])
+        && isValidId(data.id)
+        && isValidId(data.candidate_id)
+        && (!('voter_type' in data) || (data.voter_type is string && data.voter_type in ['student', 'staff']))
+        && data.voted_at is string && data.voted_at.size() <= 64;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['id', 'title', 'content', 'is_active', 'created_at'])
+        && data.keys().hasOnly(['id', 'title', 'content', 'category', 'target', 'is_active', 'created_at', 'author'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 250
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 10000
+        && data.is_active is bool
+        && data.created_at is string && data.created_at.size() <= 64
+        && (!('category' in data) || data.category == null || (data.category is string && data.category in ['Info', 'Penting', 'Urgent', 'Jadwal']))
+        && (!('target' in data) || data.target == null || (data.target is string && data.target in ['all', 'students', 'staff']))
+        && (!('author' in data) || data.author == null || (data.author is string && data.author.size() <= 120));
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['id', 'name', 'username', 'role'])
+        && data.keys().hasOnly(['id', 'name', 'username', 'password', 'role', 'created_at'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.username is string && data.username.size() > 0 && data.username.size() <= 100
+        && data.role is string && data.role in ['Super Admin', 'Ketua Panitia', 'Anggota Panitia', 'Saksi MPK', 'Pembina OSIS']
+        && (!('password' in data) || data.password == null || (data.password is string && data.password.size() <= 100))
+        && (!('created_at' in data) || data.created_at == null || (data.created_at is string && data.created_at.size() <= 64));
+    }
+
+    // ==========================================
+    // COLLECTION RULES
+    // ==========================================
+
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+      allow list, write: if false;
+    }
+
+    match /settings/{settingId} {
+      allow get: if settingId == 'global';
+      allow list: if false;
+      allow create: if settingId == 'global' && isValidSettings(incoming());
+      allow update: if settingId == 'global'
+        && isValidSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'school_name',
+          'school_logo',
+          'election_period',
+          'election_title',
+          'voting_status',
+          'voting_date',
+          'voting_start_time',
+          'voting_end_time',
+          'is_result_released',
+          'admin_username',
+          'admin_password_hash',
+          'headmaster_name',
+          'headmaster_nip',
+          'pembina_name',
+          'pembina_nip',
+          'committee_chair_name',
+          'updated_at'
+        ]);
+      allow delete: if false;
+    }
+
+    match /classes/{classId} {
+      allow get: if isValidId(classId);
+      allow list: if true;
+      allow create: if isValidId(classId) && isValidClass(incoming()) && incoming().id == classId;
+      allow update: if isValidId(classId)
+        && isValidClass(incoming())
+        && incoming().id == existing().id
+        && incoming().id == classId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'level', 'student_count', 'created_at']);
+      allow delete: if isValidId(classId);
+    }
+
+    match /students/{studentId} {
+      allow get: if isValidId(studentId);
+      allow list: if true;
+      allow create: if isValidId(studentId) && isValidStudent(incoming()) && incoming().id == studentId;
+      allow update: if isValidId(studentId)
+        && isValidStudent(incoming())
+        && incoming().id == existing().id
+        && incoming().id == studentId
+        && (
+          (existing().has_voted == false
+            && incoming().has_voted == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['has_voted', 'voted_at']))
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'class_id',
+            'class_name',
+            'username',
+            'password',
+            'has_voted',
+            'voted_at',
+            'nisn',
+            'birth_date',
+            'created_at'
+          ])
+        );
+      allow delete: if isValidId(studentId);
+    }
+
+    match /staff/{staffId} {
+      allow get: if isValidId(staffId);
+      allow list: if true;
+      allow create: if isValidId(staffId) && isValidStaff(incoming()) && incoming().id == staffId;
+      allow update: if isValidId(staffId)
+        && isValidStaff(incoming())
+        && incoming().id == existing().id
+        && incoming().id == staffId
+        && (
+          (existing().has_voted == false
+            && incoming().has_voted == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['has_voted', 'voted_at']))
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'role_title',
+            'username',
+            'password',
+            'has_voted',
+            'voted_at',
+            'nip',
+            'created_at'
+          ])
+        );
+      allow delete: if isValidId(staffId);
+    }
+
+    match /candidates/{candidateId} {
+      allow get: if isValidId(candidateId);
+      allow list: if true;
+      allow create: if isValidId(candidateId) && isValidCandidate(incoming()) && incoming().id == candidateId;
+      allow update: if isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().id == existing().id
+        && incoming().id == candidateId
+        && (
+          (incoming().votes_count == existing().votes_count + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['votes_count']))
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'candidate_number',
+            'chairman_name',
+            'vice_chairman_name',
+            'photo_url',
+            'photo_position',
+            'slogan',
+            'vision',
+            'mission',
+            'programs',
+            'votes_count',
+            'created_at'
+          ])
+        );
+      allow delete: if isValidId(candidateId);
+    }
+
+    match /votes/{voteId} {
+      allow get: if isValidId(voteId);
+      allow list: if true;
+      allow create: if isValidId(voteId)
+        && isValidVote(incoming())
+        && incoming().id == voteId
+        && exists(/databases/$(database)/documents/candidates/$(incoming().candidate_id))
+        && getAfter(/databases/$(database)/documents/candidates/$(incoming().candidate_id)).data.votes_count
+           == get(/databases/$(database)/documents/candidates/$(incoming().candidate_id)).data.votes_count + 1;
+      allow update: if false;
+      allow delete: if isValidId(voteId);
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if true;
+      allow create: if isValidId(announcementId) && isValidAnnouncement(incoming()) && incoming().id == announcementId;
+      allow update: if isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().id == existing().id
+        && incoming().id == announcementId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'content',
+          'category',
+          'target',
+          'is_active',
+          'created_at',
+          'author'
+        ]);
+      allow delete: if isValidId(announcementId);
+    }
+
+    match /admin_users/{adminUserId} {
+      allow get: if isValidId(adminUserId);
+      allow list: if true;
+      allow create: if isValidId(adminUserId) && isValidAdminUser(incoming()) && incoming().id == adminUserId;
+      allow update: if isValidId(adminUserId)
+        && isValidAdminUser(incoming())
+        && incoming().id == existing().id
+        && incoming().id == adminUserId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'username',
+          'password',
+          'role',
+          'created_at'
+        ]);
+      allow delete: if isValidId(adminUserId);
+    }
+  }
+}

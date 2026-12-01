@@ -1,0 +1,510 @@
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --secondary-color: #475569;
+  --accent-color: #f59e0b;
+  --sidebar-width: 235px;
+  --bg-light: #f8fafc;
+}
+
+html {
+  font-size: 14px; /* Standard web application baseline */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-light);
+  color: #1e293b;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Headings proportional scaling */
+h1, .h1 { font-size: 1.65rem; font-weight: 700; }
+h2, .h2 { font-size: 1.45rem; font-weight: 700; }
+h3, .h3 { font-size: 1.25rem; font-weight: 600; }
+h4, .h4 { font-size: 1.1rem; font-weight: 600; }
+h5, .h5 { font-size: 0.98rem; font-weight: 600; }
+h6, .h6 { font-size: 0.86rem; font-weight: 600; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Standard Clean Cards */
+.card {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
+  border-radius: 0.75rem;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-header {
+  padding: 0.75rem 1.15rem;
+}
+
+.card-body {
+  padding: 1.15rem 1.25rem;
+}
+
+.card-footer {
+  padding: 0.65rem 1.15rem;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 18px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+}
+
+/* Standard Buttons */
+.btn {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.42rem 0.95rem;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+/* Ensure icons inside all buttons transition smoothly */
+.btn i, .btn .bi, .btn svg {
+  transition: color 0.15s ease-in-out, transform 0.15s ease-in-out;
+}
+
+/* On hover/focus/active, transform icons and force contrast color */
+.btn:hover i,
+.btn:hover .bi,
+.btn:hover svg,
+.btn:focus i,
+.btn:focus .bi,
+.btn:focus svg,
+.btn:active i,
+.btn:active .bi,
+.btn:active svg,
+.btn.active i,
+.btn.active .bi,
+.btn.active svg {
+  color: inherit !important; /* Force icons to inherit high contrast button hover color */
+}
+
+/* High contrast white icons for dark/colored button hover states */
+.btn-primary:hover i, .btn-primary:hover .bi,
+.btn-outline-primary:hover i, .btn-outline-primary:hover .bi,
+.btn-primary:focus i, .btn-primary:focus .bi,
+.btn-outline-primary:focus i, .btn-outline-primary:focus .bi,
+.btn-success:hover i, .btn-success:hover .bi,
+.btn-outline-success:hover i, .btn-outline-success:hover .bi,
+.btn-success:focus i, .btn-success:focus .bi,
+.btn-outline-success:focus i, .btn-outline-success:focus .bi,
+.btn-danger:hover i, .btn-danger:hover .bi,
+.btn-outline-danger:hover i, .btn-outline-danger:hover .bi,
+.btn-danger:focus i, .btn-danger:focus .bi,
+.btn-outline-danger:focus i, .btn-outline-danger:focus .bi,
+.btn-secondary:hover i, .btn-secondary:hover .bi,
+.btn-outline-secondary:hover i, .btn-outline-secondary:hover .bi,
+.btn-dark:hover i, .btn-dark:hover .bi,
+.btn-outline-dark:hover i, .btn-outline-dark:hover .bi,
+.btn-info:hover i, .btn-info:hover .bi,
+.btn-outline-info:hover i, .btn-outline-info:hover .bi {
+  color: #ffffff !important;
+}
+
+/* High contrast dark icons for light/warning button hover states */
+.btn-warning:hover i, .btn-warning:hover .bi,
+.btn-outline-warning:hover i, .btn-outline-warning:hover .bi,
+.btn-warning:focus i, .btn-warning:focus .bi,
+.btn-outline-warning:focus i, .btn-outline-warning:focus .bi,
+.btn-light:hover i, .btn-light:hover .bi,
+.btn-outline-light:hover i, .btn-outline-light:hover .bi {
+  color: #0f172a !important;
+}
+
+.btn-sm {
+  font-size: 0.78rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.4rem;
+}
+
+.btn-lg {
+  font-size: 0.95rem;
+  padding: 0.55rem 1.25rem;
+  border-radius: 0.55rem;
+}
+
+.btn-bounce {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-bounce:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+.btn-bounce:active {
+  transform: translateY(0.5px) scale(0.99);
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* Standard Inputs */
+.form-control, .form-select {
+  border-radius: 0.5rem;
+  font-size: 0.86rem;
+  padding: 0.44rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control-sm, .form-select-sm {
+  font-size: 0.78rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 0.4rem;
+}
+
+.form-control-lg, .form-select-lg {
+  font-size: 0.92rem;
+  padding: 0.52rem 0.9rem;
+  border-radius: 0.55rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.form-label {
+  font-size: 0.83rem;
+  margin-bottom: 0.35rem;
+}
+
+/* Standard Tables */
+.table {
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+.table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+  color: #475569;
+  background-color: #f8fafc;
+  padding: 0.6rem 0.75rem;
+}
+.table td {
+  padding: 0.55rem 0.75rem;
+  vertical-align: middle;
+}
+
+/* Standard Badges */
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.32em 0.62em;
+  border-radius: 0.35rem;
+}
+
+/* ==========================================================================
+   UNIVERSAL VIEWPORT-CENTERED MODAL SYSTEM (ANTI-CUTOFF & PERFECT CENTERING)
+   ========================================================================== */
+.modal-backdrop-custom {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.modal-dialog-custom {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  box-sizing: border-box;
+}
+
+.modal-dialog-custom.modal-sm { max-width: 400px; }
+.modal-dialog-custom.modal-md { max-width: 540px; }
+.modal-dialog-custom.modal-lg { max-width: 720px; }
+.modal-dialog-custom.modal-xl { max-width: 960px; }
+
+.modal-card-custom {
+  background: #ffffff;
+  border-radius: 0.85rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  max-height: calc(100vh - 2.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+  animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-header-custom {
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.modal-body-custom {
+  padding: 1.15rem 1.25rem;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+  max-height: calc(100vh - 9rem);
+}
+
+.modal-footer-custom {
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #f8fafc;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+/* Fallback for native bootstrap modals */
+.modal {
+  z-index: 2000;
+  padding: 0.5rem !important;
+}
+.modal-dialog {
+  margin: auto !important;
+  max-width: 540px;
+  max-height: calc(100vh - 2rem);
+}
+.modal-content {
+  border-radius: 0.85rem;
+  max-height: calc(100vh - 2.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+}
+.modal-body {
+  max-height: calc(100vh - 9rem);
+  overflow-y: auto;
+}
+
+/* Sidebar for Admin */
+.admin-sidebar {
+  width: var(--sidebar-width);
+  min-height: 100vh;
+  background: #0f172a;
+  color: #f8fafc;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1040;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-main-content {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+  .admin-sidebar.show {
+    transform: translateX(0);
+  }
+  .admin-main-content {
+    margin-left: 0;
+  }
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.85rem;
+  color: #94a3b8;
+  font-size: 0.84rem;
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  margin-bottom: 0.25rem;
+  transition: all 0.15s ease;
+}
+
+.sidebar-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+.sidebar-link.active {
+  color: #ffffff;
+  background: #2563eb;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+}
+
+/* Candidate voting card badge */
+.candidate-number-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease;
+}
+.card:hover .candidate-number-badge {
+  transform: scale(1.06);
+}
+
+/* Table Hover Effects */
+.table-row-hover {
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.table-row-hover:hover {
+  background-color: rgba(241, 245, 249, 0.8) !important;
+}
+
+/* Global Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.modal-pop {
+  animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0);
+  }
+}
+.pulse-glow {
+  animation: pulseGlow 2s infinite;
+}
+
+/* Utility shadows */
+.shadow-xs {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Touchscreen & Chromebook Responsive Optimization */
+button, input, select, textarea, a, .cursor-pointer {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ensure clean scrolling for responsive tables on trackpads & touchscreens */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Screen height adaptations for Chromebooks & small displays (1366x768 / 1280x720) */
+@media (max-height: 720px) {
+  .modal-backdrop-custom {
+    padding: 0.5rem;
+  }
+  .modal-card-custom {
+    max-height: calc(100vh - 1rem);
+  }
+  .modal-header-custom {
+    padding: 0.65rem 1rem;
+  }
+  .modal-body-custom {
+    padding: 0.85rem 1rem;
+    max-height: calc(100vh - 7.5rem);
+  }
+  .modal-footer-custom {
+    padding: 0.55rem 1rem;
+  }
+}
+
+/* Print optimizations */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .admin-sidebar {
+    display: none !important;
+  }
+  .admin-main-content {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Global OSIS election settings and metadata",
+      "type": "object",
+      "properties": {
+        "school_name": { "type": "string", "maxLength": 200 },
+        "school_logo": { "type": "string", "maxLength": 500000 },
+        "election_period": { "type": "string", "maxLength": 50 },
+        "election_title": { "type": "string", "maxLength": 200 },
+        "voting_status": { "type": "string", "enum": ["upcoming", "open", "closed", "paused"] },
+        "voting_date": { "type": "string", "maxLength": 30 },
+        "voting_start_time": { "type": "string", "maxLength": 20 },
+        "voting_end_time": { "type": "string", "maxLength": 20 },
+        "is_result_released": { "type": "boolean" },
+        "admin_username": { "type": "string", "maxLength": 100 },
+        "admin_password_hash": { "type": "string", "maxLength": 128 },
+        "headmaster_name": { "type": "string", "maxLength": 200 },
+        "headmaster_nip": { "type": "string", "maxLength": 100 },
+        "pembina_name": { "type": "string", "maxLength": 200 },
+        "pembina_nip": { "type": "string", "maxLength": 100 },
+        "committee_chair_name": { "type": "string", "maxLength": 200 },
+        "updated_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["school_name", "school_logo", "election_period", "election_title", "voting_status"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "School classes metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "level": { "type": "string", "maxLength": 30 },
+        "student_count": { "type": "integer" },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "DPT Student voter profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "class_id": { "type": "string", "maxLength": 128 },
+        "class_name": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 100 },
+        "password": { "type": "string", "maxLength": 100 },
+        "has_voted": { "type": "boolean" },
+        "voted_at": { "type": "string", "maxLength": 64 },
+        "nisn": { "type": "string", "maxLength": 50 },
+        "birth_date": { "type": "string", "maxLength": 50 },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "username", "password", "has_voted"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "DPT Staff/Teacher voter profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "role_title": { "type": "string", "maxLength": 120 },
+        "username": { "type": "string", "maxLength": 100 },
+        "password": { "type": "string", "maxLength": 100 },
+        "has_voted": { "type": "boolean" },
+        "voted_at": { "type": "string", "maxLength": 64 },
+        "nip": { "type": "string", "maxLength": 50 },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "role_title", "username", "password", "has_voted"]
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "OSIS chairman & vice-chairman candidate pairs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidate_number": { "type": "integer" },
+        "chairman_name": { "type": "string", "maxLength": 200 },
+        "vice_chairman_name": { "type": "string", "maxLength": 200 },
+        "photo_url": { "type": "string", "maxLength": 500000 },
+        "photo_position": { "type": "string", "maxLength": 50 },
+        "slogan": { "type": "string", "maxLength": 300 },
+        "vision": { "type": "string", "maxLength": 5000 },
+        "mission": { "type": "array" },
+        "programs": { "type": "array" },
+        "votes_count": { "type": "integer" },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "candidate_number", "chairman_name", "vice_chairman_name", "votes_count"]
+    },
+    "VoteRecord": {
+      "title": "VoteRecord",
+      "description": "Immutable anonymized ballot record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidate_id": { "type": "string", "maxLength": 128 },
+        "voter_type": { "type": "string", "enum": ["student", "staff"] },
+        "voted_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "candidate_id", "voted_at"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Electoral announcements feed",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 250 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "category": { "type": "string", "enum": ["Info", "Penting", "Urgent", "Jadwal"] },
+        "target": { "type": "string", "enum": ["all", "students", "staff"] },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "maxLength": 64 },
+        "author": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["id", "title", "content", "is_active", "created_at"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "OSIS election system administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "username": { "type": "string", "maxLength": 100 },
+        "password": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["Super Admin", "Ketua Panitia", "Anggota Panitia", "Saksi MPK", "Pembina OSIS"] },
+        "created_at": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "username", "role"]
+    }
+  },
+  "firestore": {
+    "/settings/global": {
+      "schema": "SchoolSettings",
+      "description": "Global school/OSIS settings singleton"
+    },
+    "/classes/{classId}": {
+      "schema": "SchoolClass",
+      "description": "Classes stored by class unique ID"
+    },
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "DPT students records"
+    },
+    "/staff/{staffId}": {
+      "schema": "StaffMember",
+      "description": "DPT staff/teachers records"
+    },
+    "/candidates/{candidateId}": {
+      "schema": "Candidate",
+      "description": "OSIS candidate pairs records"
+    },
+    "/votes/{voteId}": {
+      "schema": "VoteRecord",
+      "description": "Immutable anonymized ballot records"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Electoral announcements board"
+    },
+    "/admin_users/{adminUserId}": {
+      "schema": "AdminUser",
+      "description": "System administrator accounts"
+    }
+  }
+}
